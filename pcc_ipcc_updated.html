@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCC & IPCC CIE Calculator</title>
+
+<style>
+:root{
+    --primary:#2563eb;
+    --bg:#f3f4f6;
+    --card:#ffffff;
+    --text:#111827;
+}
+
+body{
+    margin:0;
+    font-family:Segoe UI, sans-serif;
+    background:var(--bg);
+    transition:0.3s;
+}
+
+.dark{
+    --bg:#0f172a;
+    --card:#1e293b;
+    --text:#f1f5f9;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+h1{
+    margin:0;
+    color:var(--primary);
+}
+
+.toggle{
+    padding:8px 15px;
+    border:none;
+    border-radius:20px;
+    background:var(--primary);
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.tabs{
+    display:flex;
+    margin-bottom:10px;
+}
+
+.tab{
+    flex:1;
+    padding:12px;
+    text-align:center;
+    background:var(--card);
+    cursor:pointer;
+    font-weight:600;
+    border-bottom:3px solid transparent;
+}
+
+.tab.active{
+    border-bottom:3px solid var(--primary);
+    color:var(--primary);
+}
+
+.card{
+    background:var(--card);
+    padding:25px;
+    border-radius:8px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.section{
+    margin-bottom:20px;
+}
+
+label{
+    font-size:14px;
+    font-weight:600;
+    display:block;
+    margin-top:10px;
+    color:var(--text);
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+.calc{
+    margin-top:15px;
+    width:100%;
+    padding:12px;
+    background:var(--primary);
+    border:none;
+    color:white;
+    border-radius:6px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.result{
+    margin-top:15px;
+    padding:15px;
+    border-radius:6px;
+    background:#dbeafe;
+    font-weight:600;
+}
+
+.pass{color:green;}
+.fail{color:red;}
+
+.hidden{display:none;}
+
+@media(max-width:600px){
+    header{
+        flex-direction:column;
+        gap:10px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<header>
+    <h1>PCC & IPCC CIE Calculator</h1>
+    <button class="toggle" onclick="toggleDark()">🌙 Dark Mode</button>
+</header>
+
+<div class="tabs">
+    <div class="tab active" onclick="showTab('pcc',this)">PCC</div>
+    <div class="tab" onclick="showTab('ipcc',this)">IPCC</div>
+</div>
+
+<!-- PCC -->
+<div class="card" id="pcc">
+
+<div class="section">
+<h3>Theory (Convert 40+40 → 25)</h3>
+<label>CI1 (Out of 40)</label>
+<input type="number" id="pcc_ci1" max="40">
+<label>CI2 (Out of 40)</label>
+<input type="number" id="pcc_ci2" max="40">
+</div>
+
+<div class="section">
+<h3>CCA (25)</h3>
+<label>Project (15)</label>
+<input type="number" id="pcc_project">
+<label>Slip Test (5)</label>
+<input type="number" id="pcc_slip">
+<label>Assignment (5)</label>
+<input type="number" id="pcc_assign">
+</div>
+
+<button class="calc" onclick="calculatePCC()">Calculate PCC</button>
+<div class="result" id="pcc_result"></div>
+
+</div>
+
+<!-- IPCC -->
+<div class="card hidden" id="ipcc">
+
+<div class="section">
+<h3>Lab (25)</h3>
+<label>Attendance & Record (15)</label>
+<input type="number" id="ipcc_att">
+<label>CIE Practical (10)</label>
+<input type="number" id="ipcc_prac">
+</div>
+
+<div class="section">
+<h3>Theory (Convert 40+40 → 15)</h3>
+<label>CIE 1 (Out of 40)</label>
+<input type="number" id="ipcc_ci1" max="40">
+<label>CIE 2 (Out of 40)</label>
+<input type="number" id="ipcc_ci2" max="40">
+</div>
+
+<div class="section">
+<h3>CCA (10)</h3>
+<label>Slip (5)</label>
+<input type="number" id="ipcc_slip">
+<label>Assignment (5)</label>
+<input type="number" id="ipcc_assign">
+</div>
+
+<button class="calc" onclick="calculateIPCC()">Calculate IPCC</button>
+<div class="result" id="ipcc_result"></div>
+
+</div>
+
+</div>
+
+<script>
+
+function showTab(tab,element){
+    document.getElementById("pcc").classList.add("hidden");
+    document.getElementById("ipcc").classList.add("hidden");
+    document.getElementById(tab).classList.remove("hidden");
+
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    element.classList.add("active");
+}
+
+function toggleDark(){
+    document.body.classList.toggle("dark");
+}
+
+function calculatePCC(){
+    let ci1=+pcc_ci1.value||0;
+    let ci2=+pcc_ci2.value||0;
+
+    let theory=(ci1+ci2)/3.2;   // ✔ Correct conversion
+
+    let project=+pcc_project.value||0;
+    let slip=+pcc_slip.value||0;
+    let assign=+pcc_assign.value||0;
+
+    let cca=project+slip+assign;
+
+    let total=theory+cca;
+    let status=total>=25?"PASS":"FAIL";
+    let cls=total>=25?"pass":"fail";
+
+    pcc_result.innerHTML=
+    `Theory: ${theory.toFixed(2)} /25<br>
+     CCA: ${cca} /25<br>
+     Total: ${total.toFixed(2)} /50<br>
+     Status: <span class="${cls}">${status}</span>`;
+}
+
+function calculateIPCC(){
+    let att=+ipcc_att.value||0;
+    let prac=+ipcc_prac.value||0;
+    let lab=att+prac;
+
+    let ci1=+ipcc_ci1.value||0;
+    let ci2=+ipcc_ci2.value||0;
+
+    let theory=(ci1+ci2)/5.333;   // ✔ Correct conversion
+
+    let slip=+ipcc_slip.value||0;
+    let assign=+ipcc_assign.value||0;
+
+    let cca=slip+assign;
+
+    let total=lab+theory+cca;
+    let status=total>=25?"PASS":"FAIL";
+    let cls=total>=25?"pass":"fail";
+
+    ipcc_result.innerHTML=
+    `Lab: ${lab} /25<br>
+     Theory: ${theory.toFixed(2)} /15<br>
+     CCA: ${cca} /10<br>
+     Total: ${total.toFixed(2)} /50<br>
+     Status: <span class="${cls}">${status}</span>`;
+}
+
+</script>
+
+</body>
+                                 </html>
